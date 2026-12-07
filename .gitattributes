@@ -1,0 +1,8 @@
+# Store all text files with LF line endings, regardless of OS.
+# Prevents Windows CRLF from producing diffs where nothing changed.
+* text=auto eol=lf
+
+# Windows scripts need CRLF to run correctly
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
