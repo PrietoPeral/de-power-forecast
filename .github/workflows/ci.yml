@@ -1,0 +1,37 @@
+# CI: the same checks as on your machine, run on a clean Linux machine for every
+# pull request and every merge into main. Any failing step = red X on the PR.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The workflow may read the repo, never change it.
+permissions:
+  contents: read
+
+jobs:
+  checks: # this name is what the branch rule on main requires to be green
+    runs-on: ubuntu-latest
+    steps:
+      # Third-party actions are pinned to an exact commit (the comment shows the
+      # version). A tag like "v7" can be moved later; a commit ID cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      # --locked: fail if uv.lock does not match pyproject.toml
+      - name: Install environment
+        run: uv sync --locked
+
+      - name: Lint, format and file hygiene (pre-commit)
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+
+      - name: Type check
+        run: uv run ty check
+
+      - name: Tests
+        run: uv run pytest --cov=de_power_forecast --cov-report=term-missing
