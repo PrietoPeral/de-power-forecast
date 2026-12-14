@@ -14,6 +14,6 @@ Closes #
 
 <!-- Model or backtest PR? Add:
 ## Leakage check
-- [ ] Every input for day D is available before D-1 12:00 CET (forecasts, not actuals)
+- [ ] Every input for day D is available before D-1 12:00 Brussels time (forecasts, not actuals)
 - [ ] Same rolling-origin windows as the other models
 -->

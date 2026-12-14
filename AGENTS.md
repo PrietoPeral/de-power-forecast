@@ -16,7 +16,7 @@ correctness and clarity over speed.
 
 ## Rules
 - Store timestamps in UTC; convert to Europe/Berlin only for display.
-- No leakage: a forecast for day D uses only information available before D-1 12:00 CET.
+- No leakage: a forecast for day D uses only information available before D-1 12:00 Brussels time.
 - Never read, print or commit secrets (`.env`).
 - Issues labelled `human-core`: the human writes the implementation. Explain, propose
   tests, review; do not write the implementation.

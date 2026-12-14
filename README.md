@@ -53,6 +53,7 @@ uv run pytest                       # tests
 - [Development process](docs/development-process.md): division of labour, workflow,
   guardrails, lessons learned
 - [Decision records](docs/decisions/): why things are the way they are
+- [Evaluation protocol](docs/methodology/evaluation-protocol.md): the rules every model is judged by
 
 ## License
 
