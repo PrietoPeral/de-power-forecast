@@ -25,6 +25,6 @@ Smaller choices are explained in comments next to the configuration they affect.
   project needs.
 
 ## Consequences
-+ The folder shows how the reasoning evolved, including decisions that were reversed.
-+ Readers can check why something is built the way it is without reading the whole history.
-− Each significant decision costs a few minutes of writing.
+- **+** The folder shows how the reasoning evolved, including decisions that were reversed.
+- **+** Readers can check why something is built the way it is without reading the whole history.
+- **−** Each significant decision costs a few minutes of writing.

@@ -38,9 +38,9 @@ cannot rely on instructions alone.
 - No disclosure of AI involvement: simpler, but hides exactly what this repo is meant to show.
 
 ## Consequences
-+ Anyone using Claude Code in this repo gets the same rules and checks.
-+ The repo is an honest record of what was written by whom.
-− Every git or gh write needs a manual approval.
-− Permission rules match command text, so variants (e.g. `git -C . push`) can slip through.
+- **+** Anyone using Claude Code in this repo gets the same rules and checks.
+- **+** The repo is an honest record of what was written by whom.
+- **−** Every git or gh write needs a manual approval.
+- **−** Permission rules match command text, so variants (e.g. `git -C . push`) can slip through.
   The ruleset on `main` covers the worst case; a PreToolUse git-guard hook is planned
   (written by the human, [issue #7](https://github.com/PrietoPeral/de-power-forecast/issues/7)).

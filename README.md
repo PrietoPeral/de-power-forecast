@@ -13,7 +13,7 @@ This repository illustrates a number of energy algorithms and benchmarks them ag
 It is also a learning project, about electricity price forecasting and about building
 software with an AI coding agent ([Claude Code](https://claude.com/claude-code)). The
 scientific core (models, backtest, evaluation) is written by me; agents write
-infrastructure, explains and reviews. Every pull request states who wrote what.
+infrastructure, explain and review. Every pull request states who wrote what.
 [How this is built](docs/development-process.md) describes the process.
 
 ## Status
@@ -53,6 +53,7 @@ uv run pytest                       # tests
 - [Development process](docs/development-process.md): division of labour, workflow,
   guardrails, lessons learned
 - [Decision records](docs/decisions/): why things are the way they are
+- [Evaluation protocol](docs/methodology/evaluation-protocol.md): the rules every model is judged by
 
 ## License
 
