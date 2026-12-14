@@ -7,7 +7,11 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Kilian Prieto Peral" }]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "entsoe-py==1.0.0",
+    "pandas>=3.1",
+    "tzdata>=2026.6 ; sys_platform == 'win32'",
+]
 
 [dependency-groups]
 dev = [
@@ -52,4 +56,7 @@ addopts = [
     "--strict-markers",       # typo in a marker name = error, not silent no-op
     "--strict-config",        # typo in this config = error
     "--import-mode=importlib" # test the installed package, not the source folder
+]
+filterwarnings = [
+    "ignore::bs4.XMLParsedAsHTMLWarning", # inside entsoe-py: parses XML with html.parser
 ]
