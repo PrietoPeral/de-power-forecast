@@ -11,7 +11,7 @@ correctness and clarity over speed.
 
 ## Layout
 - `src/de_power_forecast/`: package
-- `tests/`: pytest, no network calls (use recorded fixtures)
+- `tests/`: pytest, no network calls (use fixtures)
 - `docs/methodology/evaluation-protocol.md`: source of truth for leakage rules
 
 ## Rules
