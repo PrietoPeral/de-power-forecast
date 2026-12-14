@@ -7,7 +7,9 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Kilian Prieto Peral" }]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "tzdata>=2026.6 ; sys_platform == 'win32'",
+]
 
 [dependency-groups]
 dev = [
