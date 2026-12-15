@@ -5,10 +5,18 @@
 Day-ahead electricity price forecasting for the German power market (bidding zone DE-LU):
 a live, out-of-sample test of whether complex models actually beat simple baselines.
 
+```mermaid
+flowchart LR
+    A[ENTSO-E<br>Transparency Platform] --> B[Ingest]
+    B --> C[(DuckDB)]
+    C --> D[Models]
+    D --> E[Rolling-origin<br>backtest]
+    E --> F[Dashboard]
+```
+
 ## About
 
-How do different algorithms for energy price forecasting work?
-This repository illustrates a number of energy algorithms and benchmarks them against real ENTSO-E data.
+This repository implements price forecasting models, from a naive baseline to deep learning, explains how each one works, and benchmarks them on real ENTSO-E data.
 
 It is also a learning project, about electricity price forecasting and about building
 software with an AI coding agent ([Claude Code](https://claude.com/claude-code)). The
@@ -20,13 +28,28 @@ infrastructure, explain and review. Every pull request states who wrote what.
 
 | Stage | Goal | Status |
 | --- | --- | --- |
-| 0 – Foundations | Tooling, workflow, agent setup, documentation | In progress |
-| 1 – MVP | ENTSO-E data into DuckDB, naive forecast, simple dashboard | Planned |
+| 0 – Foundations | Tooling, workflow, agent setup, documentation | Done |
+| 1 – MVP | ENTSO-E data into DuckDB, naive forecast, simple dashboard | In progress |
 | 2 – Models | SARIMAX, LEAR, LightGBM; rolling-origin backtest over at least 12 months | Planned |
 | 3 – Live | Unattended daily run, detection of notable events, running scoreboard | Planned |
 | 4 – TFT | Temporal Fusion Transformer, with interpretability | Planned |
 
 Details per stage: [milestones](https://github.com/PrietoPeral/de-power-forecast/milestones).
+
+## Data
+
+All inputs come from the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/):
+DE-LU day-ahead prices (15-minute resolution since 1 October 2025), later load and
+wind/solar forecasts. No data is committed; fetch it with your own token (see [Setup](#setup)).
+Which data a forecast may use is fixed in the
+[evaluation protocol](docs/methodology/evaluation-protocol.md).
+
+## Methods and results
+
+Models, from simple to complex: naive, SARIMAX, LEAR, LightGBM, Temporal Fusion Transformer.
+Each is scored on the same rolling-origin backtest. The headline metric is rMAE, the MAE
+relative to the naive forecast (below 1 beats naive); rRMSE shows how spikes are handled.
+The results table follows the first backtest (Stage 2).
 
 ## Setup
 

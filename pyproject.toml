@@ -27,7 +27,7 @@ requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
 
 # ---------------------------------------------------------------------------
-# Ruff: linter + formatter. Rule families are explained in docs (Block E).
+# Ruff: linter + formatter.
 # ---------------------------------------------------------------------------
 [tool.ruff]
 line-length = 88 # ruff/black default; no reason to deviate yet
