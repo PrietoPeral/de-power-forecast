@@ -63,6 +63,13 @@ uv run pre-commit install    # enable the commit-time checks
 cp .env.example .env         # then add your own ENTSO-E API token
 ```
 
+Fetch day-ahead prices from 1 Oct 2025 to today into `data/de_power.duckdb` (run again to
+update; only new or changed prices are added):
+
+```bash
+uv run --env-file .env python -m de_power_forecast.update
+```
+
 ## Development checks
 
 ```bash

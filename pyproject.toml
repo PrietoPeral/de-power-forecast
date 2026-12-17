@@ -8,6 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Kilian Prieto Peral" }]
 requires-python = ">=3.14"
 dependencies = [
+    "duckdb>=2.0.1",
     "entsoe-py==1.0.0",
     "pandas>=3.1",
     "tzdata>=2026.6 ; sys_platform == 'win32'",
