@@ -7,7 +7,12 @@ import pytest
 
 from de_power_forecast.ingest import expected_timestamps
 from de_power_forecast.market_time import delivery_day_bounds
-from de_power_forecast.update import FIRST_DAY, default_start, month_chunks
+from de_power_forecast.update import (
+    FIRST_DAY,
+    default_start,
+    describe_missing,
+    month_chunks,
+)
 
 TODAY = date(2026, 12, 17)
 
@@ -83,3 +88,14 @@ def test_month_chunks(
     first: date, last: date, expected: list[tuple[date, date]]
 ) -> None:
     assert month_chunks(first, last) == expected
+
+
+def test_describe_missing_groups_by_brussels_day() -> None:
+    missing = pd.DatetimeIndex(
+        [
+            datetime(2026, 11, 20, 23, 0, tzinfo=UTC),  # 21 Nov in Brussels
+            datetime(2026, 11, 20, 23, 15, tzinfo=UTC),
+            datetime(2026, 11, 22, 10, 0, tzinfo=UTC),
+        ]
+    )
+    assert describe_missing(missing) == "2026-11-21 (2 periods), 2026-11-22 (1 periods)"

@@ -13,6 +13,7 @@ from de_power_forecast.ingest import (
     check_prices,
     expected_timestamps,
     fetch_day_ahead_prices,
+    missing_periods,
 )
 
 DE_LU = "10Y1001A1001A82H"
@@ -157,11 +158,36 @@ def test_quarter_hour_golive(client_for) -> None:
     assert first_quarter == oct1
 
 
-def test_missing_period_is_reported(client_for) -> None:
+def test_missing_period_is_left_out_and_reported(client_for) -> None:
     start, end = utc(2026, 12, 12, 23), utc(2026, 12, 13, 23)
     xml = document(period(start, 15, prices(95)))
-    with pytest.raises(PriceDataError, match="1 periods missing"):
-        fetch_day_ahead_prices(client_for(xml), start, end)
+    table = fetch_day_ahead_prices(client_for(xml), start, end)
+    assert len(table) == 95
+    assert list(missing_periods(table, start, end)) == [utc(2026, 12, 13, 22, 45)]
+
+
+def test_missing_day_between_two_days(client_for) -> None:
+    # As ENTSO-E answered for delivery day 21 Nov 2026: neighbours present, day absent.
+    day1, day2, day3 = (
+        utc(2026, 11, 19, 23),
+        utc(2026, 11, 20, 23),
+        utc(2026, 11, 21, 23),
+    )
+    xml = document(period(day1, 15, prices(96)), period(day3, 15, prices(96)))
+    table = fetch_day_ahead_prices(client_for(xml), day1, day3 + timedelta(days=1))
+    assert len(table) == 192
+    missing = missing_periods(table, day1, day3 + timedelta(days=1))
+    assert len(missing) == 96
+    assert missing[0] == day2
+    assert missing[-1] == day3 - timedelta(minutes=15)
+
+
+def test_complete_day_has_no_missing_periods(client_for) -> None:
+    start, end = utc(2026, 12, 12, 23), utc(2026, 12, 13, 23)
+    table = fetch_day_ahead_prices(
+        client_for(document(period(start, 15, prices(96)))), start, end
+    )
+    assert missing_periods(table, start, end).empty
 
 
 def test_no_data_raises(client_for) -> None:
