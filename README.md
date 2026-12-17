@@ -63,11 +63,13 @@ uv run pre-commit install    # enable the commit-time checks
 cp .env.example .env         # then add your own ENTSO-E API token
 ```
 
-Fetch day-ahead prices from 1 Oct 2025 to today into `data/de_power.duckdb` (run again to
-update; only new or changed prices are added):
+Fetch day-ahead prices into `data/de_power.duckdb`, month by month. The first run starts at
+1 Oct 2025; later runs continue from a week before the last stored day. Only new or changed
+prices are added, so re-running is safe.
 
 ```bash
 uv run --env-file .env python -m de_power_forecast.update
+uv run --env-file .env python -m de_power_forecast.update --start 2025-10-01  # full re-check
 ```
 
 ## Development checks

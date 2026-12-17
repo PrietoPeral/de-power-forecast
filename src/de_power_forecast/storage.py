@@ -84,4 +84,23 @@ def rows_to_add(stored: pd.DataFrame, fetched: pd.DataFrame) -> pd.DataFrame:
     Both tables have the columns of `ingest.to_price_table`, one row per period. The result
     has the columns of `fetched`; its index does not matter.
     """
-    raise NotImplementedError
+
+    fetched_new = ~fetched["timestamp_utc"].isin(stored["timestamp_utc"])
+    fetched_new_rows = fetched[fetched_new]
+
+    fetched_same = fetched["timestamp_utc"].isin(stored["timestamp_utc"])
+    fetched_potential_changed = fetched[fetched_same]
+
+    change_lined_up = fetched_potential_changed.merge(
+        stored[["timestamp_utc", "price_eur_mwh"]],
+        on="timestamp_utc",
+        suffixes=("", "_stored"),
+    )
+
+    fetched_change_store = (
+        change_lined_up["price_eur_mwh"] != change_lined_up["price_eur_mwh_stored"]
+    )
+    fetched_changed_rows = change_lined_up[fetched_change_store][list(fetched.columns)]
+
+    new_and_changed_rows = pd.concat([fetched_new_rows, fetched_changed_rows])
+    return new_and_changed_rows

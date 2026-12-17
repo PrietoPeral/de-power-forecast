@@ -28,8 +28,10 @@ def prices_from(start: datetime, prices: list[float]) -> pd.DataFrame:
 
 
 def assert_same_rows(result: pd.DataFrame, expected: pd.DataFrame) -> None:
+    """Same rows and columns; row order and index are not part of the contract."""
     pd.testing.assert_frame_equal(
-        result.reset_index(drop=True), expected.reset_index(drop=True)
+        result.sort_values("timestamp_utc").reset_index(drop=True),
+        expected.sort_values("timestamp_utc").reset_index(drop=True),
     )
 
 
@@ -65,6 +67,12 @@ def test_new_and_changed_rows_together() -> None:
     stored = prices_from(T, [50.0, 51.0])
     fetched = prices_from(T, [50.0, -3.2, 60.0])
     assert_same_rows(rows_to_add(stored, fetched), prices_from(T + MIN15, [-3.2, 60.0]))
+
+
+def test_period_before_the_stored_ones_is_added() -> None:
+    stored = prices_from(T, [50.0, 51.0])
+    fetched = prices_from(T - MIN15, [49.0, 50.0, 51.0])
+    assert_same_rows(rows_to_add(stored, fetched), prices_from(T - MIN15, [49.0]))
 
 
 def test_stored_periods_outside_the_fetch_are_ignored() -> None:
