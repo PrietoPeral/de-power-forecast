@@ -6,13 +6,19 @@ Without --start it continues from the stored data; a stopped run resumes the sam
 
 import argparse
 import os
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 
 import pandas as pd
 import requests
 from entsoe import EntsoePandasClient
+from entsoe.exceptions import NoMatchingDataError
 
-from de_power_forecast.ingest import expected_timestamps, fetch_day_ahead_prices
+from de_power_forecast.ingest import (
+    expected_timestamps,
+    fetch_day_ahead_prices,
+    missing_periods,
+)
 from de_power_forecast.market_time import delivery_day, delivery_day_bounds
 from de_power_forecast.storage import connect, load_prices, save_prices
 
@@ -34,6 +40,12 @@ def default_start(stored: pd.Series, today: date) -> date:
     if missing.empty:
         return revision_start
     return min(delivery_day(missing[0]), revision_start)  # difference() sorts
+
+
+def describe_missing(missing: pd.DatetimeIndex) -> str:
+    """Missing periods per delivery day, e.g. '2026-11-21 (96 periods)'."""
+    per_day = Counter(delivery_day(ts) for ts in missing)
+    return ", ".join(f"{day} ({n} periods)" for day, n in sorted(per_day.items()))
 
 
 def month_chunks(first_day: date, last_day: date) -> list[tuple[date, date]]:
@@ -84,11 +96,16 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"start {first_day} is after the last day {last_day}")
 
     client = EntsoePandasClient(api_key=api_key)
+    gaps_seen = False
     for chunk_first, chunk_last in month_chunks(first_day, last_day):
         start, _ = delivery_day_bounds(chunk_first)
         _, end = delivery_day_bounds(chunk_last)
         try:
             fetched = fetch_day_ahead_prices(client, start, end)
+        except NoMatchingDataError:
+            print(f"{chunk_first} to {chunk_last}: no data from ENTSO-E", flush=True)
+            gaps_seen = True
+            continue
         except requests.RequestException as error:
             # Only the status: the error text contains the request URL.
             status = (
@@ -105,6 +122,12 @@ def main(argv: list[str] | None = None) -> None:
             f"{len(fetched)} periods fetched, {added} rows added",
             flush=True,
         )
+        missing = missing_periods(fetched, start, end)
+        if len(missing):
+            print(f"  missing from ENTSO-E: {describe_missing(missing)}", flush=True)
+            gaps_seen = True
+    if gaps_seen:
+        print("Gaps are not filled in; the next run asks ENTSO-E for them again.")
 
 
 if __name__ == "__main__":

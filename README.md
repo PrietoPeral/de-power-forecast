@@ -64,8 +64,9 @@ cp .env.example .env         # then add your own ENTSO-E API token
 ```
 
 Fetch day-ahead prices into `data/de_power.duckdb`, month by month. The first run starts at
-1 Oct 2025; later runs continue from a week before the last stored day. Only new or changed
-prices are added, so re-running is safe.
+1 Oct 2025; later runs continue from the first missing day, at the latest a week before the
+last stored day. Only new or changed prices are added, so re-running is safe. Periods
+ENTSO-E lacks are reported, never filled in.
 
 ```bash
 uv run --env-file .env python -m de_power_forecast.update
