@@ -35,14 +35,24 @@ ORDER BY timestamp_utc
 """
 
 
-def connect(path: str | Path = DB_PATH) -> duckdb.DuckDBPyConnection:
-    """Open the database (":memory:" for a throwaway one) with the price table in place."""
-    if str(path) != ":memory:":
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(path))
+def connect(
+    path: str | Path = DB_PATH, *, read_only: bool = False
+) -> duckdb.DuckDBPyConnection:
+    """Open the database (":memory:" for a throwaway one) with the price table in place.
+
+    read_only: open an existing file without changing it; fails if the file is missing.
+    """
+    # One process may write, or several may read: readers close soon so `update` can write.
+    if read_only:
+        con = duckdb.connect(str(path), read_only=True)
+    else:
+        if str(path) != ":memory:":
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+        con = duckdb.connect(str(path))
     # TIMESTAMPTZ values come back in the session time zone, by default the machine's.
     con.execute("SET TimeZone = 'UTC'")
-    con.execute(_CREATE_PRICES)
+    if not read_only:
+        con.execute(_CREATE_PRICES)
     return con
 
 
