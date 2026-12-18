@@ -87,15 +87,23 @@ def to_display(ts: pd.Series) -> pd.Series:
 
 
 def period_labels(grid: pd.DataFrame) -> pd.Series:
-    """'Fri 18 Dec 2026, 14:15-14:30 CET' per period, in Europe/Berlin."""
-    start = grid["timestamp_utc"].dt.tz_convert(DISPLAY_TZ)
+    """'Fri 2026-12-18, 14:15-14:30 CET' per period, in Europe/Berlin."""
+    utc = grid["timestamp_utc"]
+    start = utc.dt.tz_convert(DISPLAY_TZ)
     end = grid["period_end_utc"].dt.tz_convert(DISPLAY_TZ)
+    # strftime with %a, %b or %Z runs per row in Python: seconds for the full range.
+    summer = start.dt.tz_localize(None) - utc.dt.tz_localize(None) == pd.Timedelta(
+        hours=2
+    )
+    zone = summer.map({True: "CEST", False: "CET"})
     return (
-        start.dt.strftime("%a %d %b %Y, %H:%M")
+        start.dt.day_name().str[:3]
+        + " "
+        + start.dt.strftime("%Y-%m-%d, %H:%M")
         + "-"
         + end.dt.strftime("%H:%M")
         + " "
-        + start.dt.strftime("%Z")
+        + zone
     )
 
 
@@ -104,8 +112,8 @@ def summary_line(grid: pd.DataFrame) -> str:
     price = grid["price_eur_mwh"]
     if price.isna().all():
         return "No prices stored in this range."
-    labels = period_labels(grid)
     i_min, i_max = price.idxmin(), price.idxmax()
+    labels = period_labels(grid.loc[[i_min, i_max]])
     parts = [
         f"Mean **{price.mean():.2f}** €/MWh",
         f"min **{price[i_min]:.2f}** ({labels[i_min]})",
@@ -127,8 +135,9 @@ def price_figure(grid: pd.DataFrame) -> go.Figure:
         + (present["period_end_utc"] - present["timestamp_utc"]) / 2
     )
     fig = go.Figure()
+    # WebGL (Scattergl): SVG gets sluggish beyond ~10k points; "All" has ~80k.
     fig.add_trace(
-        go.Scatter(
+        go.Scattergl(
             x=to_display(line["x_utc"]),
             y=line["price_eur_mwh"],
             mode="lines",
@@ -140,7 +149,7 @@ def price_figure(grid: pd.DataFrame) -> go.Figure:
     )
     # Hover on period midpoints: the nearest one is the period under the cursor.
     fig.add_trace(
-        go.Scatter(
+        go.Scattergl(
             x=to_display(midpoints),
             y=present["price_eur_mwh"],
             mode="markers",
@@ -179,10 +188,8 @@ def table_view(grid: pd.DataFrame) -> pd.DataFrame:
     """The plotted rows as a table; missing periods keep an empty price."""
     return pd.DataFrame(
         {
-            "start (Europe/Berlin)": grid["timestamp_utc"]
-            .dt.tz_convert(DISPLAY_TZ)
-            .dt.strftime("%Y-%m-%d %H:%M%z"),
-            "start (UTC)": grid["timestamp_utc"].dt.strftime("%Y-%m-%d %H:%MZ"),
+            "start (Europe/Berlin)": grid["timestamp_utc"].dt.tz_convert(DISPLAY_TZ),
+            "start (UTC)": grid["timestamp_utc"],
             "price (€/MWh)": grid["price_eur_mwh"],
         }
     )
@@ -271,7 +278,7 @@ def main() -> None:
         st.dataframe(table, hide_index=True, width="stretch")
         st.download_button(
             "Download CSV",
-            table.to_csv(index=False).encode(),
+            lambda: table.to_csv(index=False).encode(),  # built only on click
             file_name=f"de-lu-day-ahead_{first_day}_{last_day}.csv",
             mime="text/csv",
         )

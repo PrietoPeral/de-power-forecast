@@ -13,6 +13,7 @@ from streamlit.testing.v1 import AppTest
 
 from de_power_forecast import dashboard, storage
 from de_power_forecast.dashboard import (
+    period_labels,
     preset_range,
     price_figure,
     price_grid,
@@ -97,9 +98,15 @@ def test_summary_states_extremes_and_missing_count() -> None:
     stored = prices_from(T, [10.0, -5.0, 30.0, 0.0]).drop(index=3)
     line = summary_line(price_grid(stored, T, T + 4 * MIN15))
     assert "Mean **11.67**" in line
-    assert "min **-5.00** (Thu 17 Dec 2026, 00:15-00:30 CET)" in line
+    assert "min **-5.00** (Thu 2026-12-17, 00:15-00:30 CET)" in line
     assert "max **30.00**" in line
     assert "1 period missing" in line
+
+
+def test_labels_name_summer_time() -> None:
+    summer = datetime(2026, 7, 1, 10, tzinfo=UTC)
+    grid = price_grid(prices_from(summer, [1.0]), summer, summer + MIN15)
+    assert list(period_labels(grid)) == ["Wed 2026-07-01, 12:00-12:15 CEST"]
 
 
 def test_summary_without_prices() -> None:
