@@ -1,0 +1,13 @@
+# Read when Streamlit is started from the repo root.
+
+[browser]
+# Streamlit sends usage statistics by default.
+gatherUsageStats = false
+
+[server]
+# Skips the first-run e-mail prompt; open the printed URL yourself.
+headless = true
+
+[theme]
+# The chart colours are set for a light surface.
+base = "light"

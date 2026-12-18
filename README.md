@@ -73,6 +73,12 @@ uv run --env-file .env python -m de_power_forecast.update
 uv run --env-file .env python -m de_power_forecast.update --start 2025-10-01  # full re-check
 ```
 
+Look at the stored prices in a local dashboard (open the URL it prints):
+
+```bash
+uv run streamlit run src/de_power_forecast/dashboard.py
+```
+
 ## Development checks
 
 ```bash
